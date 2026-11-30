@@ -27,5 +27,5 @@
     tendo==0.3.0
     tzdata==2026.6
     urllib3==2.8.0
-    XlsxWriter==3.3.1
+    XlsxWriter==3.3.4
     yarl==1.25.1
