@@ -2,7 +2,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from common.utils.helpers import get_today
@@ -104,17 +104,19 @@ class BaseContact(models.Model):
     @property
     def thumbnail_full_name(self):
         if self.avatar:
-            return mark_safe(
-                f'<span style="white-space: nowrap;">'
-                f'<img src="{self.avatar.url}" style="vertical-align: middle;'
+            return format_html(
+                '<span style="white-space: nowrap;">'
+                '<img src="{}" style="vertical-align: middle;'
                 'width:20px;height:20px;border-radius:50%">'
-                f'&nbsp;{self.full_name}</span>'
+                '&nbsp;{}</span>',
+                self.avatar.url, self.full_name
             )
-        return mark_safe(
-            f'<span style="white-space: nowrap;">'
+        return format_html(
+            '<span style="white-space: nowrap;">'
             '<i class="material-icons" style="font-size:20px;vertical-align:middle;'
             'border-radius:50%;color:var(--body-quiet-color)"'
-            f'>person_outline</i>&nbsp;{self.full_name}</span>'
+            '>person_outline</i>&nbsp;{}</span>',
+            self.full_name
         )
 
     def was_in_touch_today(self):

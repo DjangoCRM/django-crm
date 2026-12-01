@@ -414,9 +414,7 @@ class RequestAdmin(CrmModelAdmin):
             url = counterparty.get_crm_url()
             name = getattr(
                 counterparty, 'thumbnail_full_name', None) or counterparty.full_name
-            return mark_safe(
-                f'<a href="{url}">{name}</a>'
-            )
+            return format_html('<a href="{}">{}</a>', url, name)
         return obj.company_name
 
     @staticmethod

@@ -1,6 +1,6 @@
 from django.db import models
 from django.urls import reverse
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.contrib.contenttypes.fields import GenericRelation
 
@@ -114,22 +114,25 @@ class Company(BaseCounterparty, Base1):
                 is_wide = False
 
             if is_wide:
-                return mark_safe(
-                    f'<div style="display:inline-flex; flex-direction:column; align-items:flex-start; width:fit-content; padding:2px;">'
-                    f'<img src="{self.logo.url}" style="width:auto;height:20px;" alt="Logo">'
-                    f'<span style="white-space:nowrap;">{self.full_name}</span></div>'
+                return format_html(
+                    '<div style="display:inline-flex; flex-direction:column; align-items:flex-start; width:fit-content; padding:2px;">'
+                    '<img src="{}" style="width:auto;height:20px;" alt="Logo">'
+                    '<span style="white-space:nowrap;">{}</span></div>',
+                    self.logo.url, self.full_name
                 )
-            return mark_safe(
-                f'<span style="white-space: nowrap;">'
-                f'<img src="{self.logo.url}" style="vertical-align: middle;'
+            return format_html(
+                '<span style="white-space: nowrap;">'
+                '<img src="{}" style="vertical-align: middle;'
                 'width:20px;height:20px;" alt="Logo">'
-                f'&nbsp;{self.full_name}</span>'
+                '&nbsp;{}</span>',
+                self.logo.url, self.full_name
             )
-        return mark_safe(
-            f'<span style="white-space: nowrap;">'
+        return format_html(
+            '<span style="white-space: nowrap;">'
             '<i class="material-icons" style="font-size:20px;vertical-align:middle;'
             'border-radius:50%;color:var(--body-quiet-color)"'
-            f'>business</i>&nbsp;{self.full_name}</span>'
+            '>business</i>&nbsp;{}</span>',
+            self.full_name
         )
 
     def __str__(self):

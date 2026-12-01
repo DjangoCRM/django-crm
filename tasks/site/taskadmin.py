@@ -14,6 +14,7 @@ from django.template.defaultfilters import linebreaks
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from common.utils.gettext_messages import THIS_IS_TEAM_TASK
@@ -341,12 +342,11 @@ class TaskAdmin(TasksBaseModelAdmin):
     )
     def coloured_name(self, obj):
         if not obj.task:
-            return mark_safe(
-                '<span style="color: var(--green-fg)" title="{title}">{name}</span>'.format(
-                    title=_("Main task"),
-                    name=obj.name
-                ))
-        return mark_safe(f'<span style="margin-left:20px; display:block;">{obj.name}</span>')
+            return format_html(
+                '<span style="color: var(--green-fg)" title="{}">{}</span>',
+                _("Main task"), obj.name
+            )
+        return format_html('<span style="margin-left:20px; display:block;">{}</span>', obj.name)
 
     @admin.display(description='')
     def content_copy(self, obj):
