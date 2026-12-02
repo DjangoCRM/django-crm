@@ -13,7 +13,7 @@ from django.http import HttpResponseRedirect
 from django.template.defaultfilters import truncatechars
 from django.utils import timezone
 from django.utils.formats import date_format
-from django.utils.html import format_html
+from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext
@@ -549,8 +549,8 @@ class DealAdmin(CrmModelAdmin):
                 'site:crm_lead_change', args=(obj.lead_id,)
             )
             name = obj.lead.full_name
-        return mark_safe(
-            f'{name} <ul class="object-tools" style="margin-left: 0px;margin-top: 0px;">\
+        return format_html('{} ', name) + mark_safe(
+            f'<ul class="object-tools" style="margin-left: 0px;margin-top: 0px;">\
             <li><a title="{contact_tip}" href="#" onClick="{popup_window(url)}">'
             f'<i class="material-icons" style="font-size: 17px;vertical-align: middle;">visibility</i> '
             f'<i class="material-icons" style="font-size: 17px;vertical-align: middle;">edit</i>'
@@ -568,7 +568,7 @@ class DealAdmin(CrmModelAdmin):
                 _thread_local.deal_changelist_url = url
             url += f"?{counterparty._meta.model_name}={counterparty.id}&active=all"  # NOQA
             name = getattr(
-                counterparty, 'thumbnail_full_name', None) or counterparty.full_name
+                counterparty, 'thumbnail_full_name', None) or escape(counterparty.full_name)
             if obj.department:
 
                 if obj.department_id in _thread_local.department_id:
@@ -578,9 +578,8 @@ class DealAdmin(CrmModelAdmin):
                         id=obj.department_id).works_globally
                     _thread_local.department_id[obj.department_id] = works_globally
                 if works_globally and counterparty.country:
-                    name += mark_safe(f",<br> {counterparty.country.flag_and_name}")
-            link = f'<a href="{url}">{name}</a>'
-            return mark_safe(link)
+                    name += format_html(",<br> {}", counterparty.country.flag_and_name)
+            return format_html('<a href="{}">{}</a>', url, name)
         return LEADERS
 
     @admin.display(description=mail_outline_safe_icon)

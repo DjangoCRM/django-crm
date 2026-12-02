@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 warning_str = _("has already been assigned to the city")
@@ -124,7 +124,7 @@ class Country(BaseModel):
     )
     @property
     def flag_and_name(self):
-        return mark_safe(f'<span class="fi fi-{self.iso_code}"></span> {self.name}')
+        return format_html('<span class="fi fi-{}"></span> {}', self.iso_code, self.name)
 
 
 class City(BaseModel):

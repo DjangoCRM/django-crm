@@ -15,6 +15,7 @@ from django.db.models.query import QuerySet
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
@@ -503,8 +504,8 @@ class CrmModelAdmin(BaseModelAdmin):
             if contact:
                 name = contact.thumbnail_full_name
         if getattr(instance, 'disqualified', None):
-            return mark_safe(
-                f'<span  style="color: var(--body-quiet-color)">{name}</span>'
+            return format_html(
+                '<span  style="color: var(--body-quiet-color)">{}</span>', name
             )
         return name
 

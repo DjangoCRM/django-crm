@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -333,17 +334,19 @@ class UserProfile(models.Model):
     @property
     def thumbnail_username(self):
         if self.avatar:
-            return mark_safe(
-                f'<span style="white-space: nowrap;">'
-                f'<img src="{self.avatar.url}" style="vertical-align: middle;'
+            return format_html(
+                '<span style="white-space: nowrap;">'
+                '<img src="{}" style="vertical-align: middle;'
                 'width:20px;height:20px;border-radius:50%">'
-                f'&nbsp;{self.user.username}</span>'
+                '&nbsp;{}</span>',
+                self.avatar.url, self.user.username
             )
-        return mark_safe(
-            f'<span style="white-space: nowrap;">'
+        return format_html(
+            '<span style="white-space: nowrap;">'
             '<i class="material-icons" style="font-size:20px;vertical-align:middle;'
             'border-radius:50%;color:var(--body-quiet-color)"'
-            f'>face</i>&nbsp;{self.user.username}</span>'
+            '>face</i>&nbsp;{}</span>',
+            self.user.username
         )
 
     def __str__(self):
