@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Types of changes: Added, Changed, Deprecated, Improved, Fixed, Removed, -->
 <!-- ## Unreleased -->
 
+## Unreleased
+
+### Fixed
+
+- Import PermissionDenied in create_email view by @kayaal34
+- Preserve contact-form values as submitted; HTML escaping is handled when values are rendered, avoiding stored HTML entities in commercial requests.
+
+### Improved
+
+- Escape contact/lead/company names in admin list HTML by @pablochiquis97
+
 ## [3.1.1] - 2026-10-17
 
 ### Added

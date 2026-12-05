@@ -131,6 +131,23 @@ class TestRequestReceiving(BaseTestCase):
         )
         mail.outbox = []
 
+    def test_company_name_is_preserved_on_request_edit_page(self):
+        company_name = 'A&B <Partners>'
+        self.data['company'] = company_name
+
+        response = self.client.post(self.add_request_url, self.data)
+        self.assertEqual(response.status_code, 200, response.reason_phrase)
+        request = Request.objects.get(email=self.data['email'])
+        self.assertEqual(request.company_name, company_name)
+
+        response = self.client.get(
+            reverse("site:crm_request_change", args=(request.id,))
+        )
+        self.assertEqual(response.status_code, 200, response.reason_phrase)
+        company_name_field = response.context['adminform'].form['company_name']
+        self.assertEqual(company_name_field.value(), company_name)
+        self.assertContains(response, 'A&amp;B &lt;Partners&gt;')
+
     def test_alternative_country_name(self):
         self.data['country'] = 'Turkey'  # old country name
         response = self.client.post(self.add_request_url, self.data)
