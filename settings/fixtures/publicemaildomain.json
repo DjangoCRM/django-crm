@@ -908,5 +908,12 @@
     "fields": {
         "domain": "bigpond.net.au"
     }
+},
+{
+    "model": "settings.publicemaildomain",
+    "pk": 131,
+    "fields": {
+        "domain": "skymail.de"
+    }
 }
 ]
