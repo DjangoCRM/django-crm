@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Import PermissionDenied in create_email view by @kayaal34
 - Preserve contact-form values as submitted; HTML escaping is handled when values are rendered, avoiding stored HTML entities in commercial requests.
+- Request source statistics page no longer fails when there are no requests in the last year
+- Count payments made on the first day of the period in the "Income averaged over the year" chart
+- Scale the "Conversion of primary requests" chart by its own highest value
 
 ### Improved
 
