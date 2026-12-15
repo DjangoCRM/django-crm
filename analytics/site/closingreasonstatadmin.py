@@ -6,6 +6,7 @@ from django.template.response import TemplateResponse
 from django.utils.translation import gettext_lazy as _
 
 from analytics.site.anlmodeladmin import AnlModelAdmin
+from analytics.utils.helpers import get_percentage
 from analytics.utils.helpers import get_values_over_time
 from crm.models import Deal
 from crm.models import Product
@@ -47,9 +48,10 @@ class ClosingReasonStatAdmin(AnlModelAdmin):
 
         total_deals = deals.count()
         total_qs = queryset.filter(deal__in=deals).annotate(
-            total=Count('deal', distinct=True),
-            pers=Count('deal', distinct=True)/total_deals*100
+            total=Count('deal', distinct=True)
         ).order_by('-total')
+        for reason in total_qs:
+            reason.pers = get_percentage(reason.total, total_deals)
 
         response.context_data['summary'] = {
             'total': total_qs,

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Percentages in the request source, closing reason and request country statistics on PostgreSQL and SQLite
 - Import PermissionDenied in create_email view by @kayaal34
 - Preserve contact-form values as submitted; HTML escaping is handled when values are rendered, avoiding stored HTML entities in commercial requests.
 

@@ -1,9 +1,6 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count
-from django.db.models import F
-from django.db.models import FloatField
 from django.db.models import Q
-from django.db.models.functions import Round
 from django.db.models.query import QuerySet
 from django.template.response import TemplateResponse
 from django.utils.safestring import mark_safe
@@ -140,15 +137,6 @@ class RequestStatAdmin(BaseRequestStatAdmin):
                         filter=(Q(deal__closing_reason__success_reason=True)
                                 | Q(deal__stage__conditional_success_stage=True))
                         & Q(creation_date__gte=self.year_ago_date)
-                    ),
-                    conversion=Round(
-                        F('won_deals_total') * 100 / F('request_total'),
-                        precision=1, output_field=FloatField()
-                    ),
-                    year_conversion=Round(
-                        F('year_won_deals_total') *
-                        100 / F('year_request_total'),
-                        precision=1, output_field=FloatField()
                     )
                 ).order_by('-request_total', 'country__name')
 
@@ -159,8 +147,9 @@ class RequestStatAdmin(BaseRequestStatAdmin):
                         (
                             country['country__name'],
                             f"{country['year_request_total']} ({conversion_str} "
-                            f"{country['year_conversion'] if country['year_conversion'] is not None else 0}%)",
-                            f"{country['request_total']} ({conversion_str} {country['conversion']}%)"
+                            f"{self.get_conversion(country['year_won_deals_total'], country['year_request_total'])}%)",
+                            f"{country['request_total']} ({conversion_str} "
+                            f"{self.get_conversion(country['won_deals_total'], country['request_total'])}%)"
                         )
                         for country in summary_over_country
                     ]

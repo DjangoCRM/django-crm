@@ -113,6 +113,10 @@ def get_amount_in_currency(rate, rate_field_name):
     )
 
 
+def get_percentage(part: int, total: int) -> int:
+    return round(part / total * 100) if total else 0
+
+
 def get_maximum(values):
     value = values.aggregate(
         high=Max('total'),
