@@ -94,7 +94,7 @@ class ConversionStatAdmin(BaseRequestStatAdmin):
             primary_won_deals_over_time, primary_requests_over_time
         ))
         max_value2 = max(
-            (x['total'] for x in conversion_over_time)
+            (x['total'] for x in primary_conversion_over_time)
         )
         self.add_chart_data(
             response,

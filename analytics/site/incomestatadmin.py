@@ -262,7 +262,7 @@ class IncomeStatAdmin(AnlModelAdmin):
         for item in income_over_time:
             item = item.copy()
             earliest_date = item['period'] + relativedelta(months=+1)
-            latest_date = earliest_date + relativedelta(months=-12, days=+1)
+            latest_date = earliest_date + relativedelta(months=-12)
             payment_queryset = Payment.objects.filter(
                 deal__in=queryset,
                 status=Payment.RECEIVED,
