@@ -1,11 +1,13 @@
 from django.contrib.admin import SimpleListFilter
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count
+from django.db.models import Value
 from django.db.models.query import QuerySet
 from django.template.response import TemplateResponse
 from django.utils.translation import gettext_lazy as _
 
 from analytics.site.anlmodeladmin import AnlModelAdmin
+from analytics.utils.helpers import get_percentage
 from analytics.utils.helpers import get_values_over_time
 from crm.models import Deal
 from crm.models import Product
@@ -48,7 +50,9 @@ class ClosingReasonStatAdmin(AnlModelAdmin):
         total_deals = deals.count()
         total_qs = queryset.filter(deal__in=deals).annotate(
             total=Count('deal', distinct=True),
-            pers=Count('deal', distinct=True)/total_deals*100
+            pers=get_percentage(
+                Count('deal', distinct=True), Value(total_deals)
+            )
         ).order_by('-total')
 
         response.context_data['summary'] = {

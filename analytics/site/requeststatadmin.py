@@ -1,9 +1,7 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count
 from django.db.models import F
-from django.db.models import FloatField
 from django.db.models import Q
-from django.db.models.functions import Round
 from django.db.models.query import QuerySet
 from django.template.response import TemplateResponse
 from django.utils.safestring import mark_safe
@@ -11,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext
 
 from analytics.site.anlmodeladmin import AnlModelAdmin
+from analytics.utils.helpers import get_percentage
 from analytics.utils.helpers import get_values_over_time
 from common.models import Department
 from common.utils.helpers import SAFE_SUBJECT_ICON
@@ -141,14 +140,12 @@ class RequestStatAdmin(BaseRequestStatAdmin):
                                 | Q(deal__stage__conditional_success_stage=True))
                         & Q(creation_date__gte=self.year_ago_date)
                     ),
-                    conversion=Round(
-                        F('won_deals_total') * 100 / F('request_total'),
-                        precision=1, output_field=FloatField()
+                    conversion=get_percentage(
+                        F('won_deals_total'), F('request_total'), precision=1
                     ),
-                    year_conversion=Round(
-                        F('year_won_deals_total') *
-                        100 / F('year_request_total'),
-                        precision=1, output_field=FloatField()
+                    year_conversion=get_percentage(
+                        F('year_won_deals_total'), F('year_request_total'),
+                        precision=1
                     )
                 ).order_by('-request_total', 'country__name')
 
@@ -159,7 +156,7 @@ class RequestStatAdmin(BaseRequestStatAdmin):
                         (
                             country['country__name'],
                             f"{country['year_request_total']} ({conversion_str} "
-                            f"{country['year_conversion'] if country['year_conversion'] is not None else 0}%)",
+                            f"{country['year_conversion']}%)",
                             f"{country['request_total']} ({conversion_str} {country['conversion']}%)"
                         )
                         for country in summary_over_country

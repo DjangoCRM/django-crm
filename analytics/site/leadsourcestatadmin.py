@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from analytics.models import RequestStat
 from analytics.site.anlmodeladmin import AnlModelAdmin
+from analytics.utils.helpers import get_percentage
 from analytics.utils.helpers import get_values_over_time
 from common.utils.helpers import SAFE_SUBJECT_ICON
 
@@ -63,16 +64,12 @@ class LeadSourceStatAdmin(AnlModelAdmin):
                 distinct=True
             )
         }
-        if total_requests_number:
-            annotate_params['pers'] = F(
-                'request_total') / total_requests_number * 100
-        else:
-            annotate_params['pers'] = Value(0)
-        if year_total_requests_number:
-            annotate_params['year_pers'] = F(
-                'year_request_total') / year_total_requests_number * 100
-        else:
-            annotate_params['year_pers'] = Value(0)
+        annotate_params['pers'] = get_percentage(
+            F('request_total'), Value(total_requests_number)
+        )
+        annotate_params['year_pers'] = get_percentage(
+            F('year_request_total'), Value(year_total_requests_number)
+        )
         source_qs = queryset.annotate(
             **annotate_params).order_by('-year_request_total')
 
