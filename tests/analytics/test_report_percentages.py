@@ -120,8 +120,8 @@ class TestReportPercentages(BaseTestCase):
             self.get_country_rows(),
             [(
                 country.name,
-                '3 (conversion 33.33%)',
-                '6 (conversion 33.33%)'
+                '3 (conversion 33.3%)',
+                '6 (conversion 33.3%)'
             )]
         )
 
@@ -133,5 +133,5 @@ class TestReportPercentages(BaseTestCase):
 
         self.assertEqual(
             self.get_country_rows(),
-            [(country.name, '0 (conversion 0%)', '1 (conversion 0.0%)')]
+            [(country.name, '0 (conversion 0.0%)', '1 (conversion 0.0%)')]
         )

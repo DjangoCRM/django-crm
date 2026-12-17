@@ -1,6 +1,8 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count
+from django.db.models import F
 from django.db.models import Q
+from django.db.models import Value
 from django.db.models.query import QuerySet
 from django.template.response import TemplateResponse
 from django.utils.safestring import mark_safe
@@ -62,6 +64,12 @@ class LeadSourceStatAdmin(AnlModelAdmin):
                 distinct=True
             )
         }
+        annotate_params['pers'] = get_percentage(
+            F('request_total'), Value(total_requests_number)
+        )
+        annotate_params['year_pers'] = get_percentage(
+            F('year_request_total'), Value(year_total_requests_number)
+        )
         source_qs = queryset.annotate(
             **annotate_params).order_by('-year_request_total')
 
@@ -72,10 +80,8 @@ class LeadSourceStatAdmin(AnlModelAdmin):
             'body': [
                 (
                     source.name,
-                    f"{source.year_request_total} "
-                    f"({get_percentage(source.year_request_total, year_total_requests_number)}%)",
-                    f"{source.request_total} "
-                    f"({get_percentage(source.request_total, total_requests_number)}%)"
+                    f"{source.year_request_total} ({source.year_pers}%)",
+                    f"{source.request_total} ({source.pers}%)"
                 )
                 for source in source_qs
             ]

@@ -4,12 +4,18 @@ from dateutil.relativedelta import relativedelta
 from typing import Tuple
 from django.db.models import Aggregate
 from django.db.models import CharField
+from django.db.models.functions import Cast
+from django.db.models.functions import Coalesce
+from django.db.models.functions import NullIf
+from django.db.models.functions import Round
 from django.db.models.functions import Trunc
 from django.db.models import Count
 from django.db.models import Case
 from django.db.models import DecimalField
 from django.db.models import Exists
 from django.db.models import F
+from django.db.models import FloatField
+from django.db.models import IntegerField
 from django.db.models import Max
 from django.db.models import OuterRef
 from django.db.models import Q
@@ -113,8 +119,18 @@ def get_amount_in_currency(rate, rate_field_name):
     )
 
 
-def get_percentage(part: int, total: int) -> int:
-    return round(part / total * 100) if total else 0
+def get_percentage(part, total, precision: int = 0) -> Round:
+    """Percentage calculated in the database: 0 if the total is 0."""
+    share = Cast(part, FloatField()) * 100 / NullIf(total, 0)
+    return Round(
+        # PostgreSQL can round only a decimal to a given precision.
+        Cast(
+            Coalesce(share, 0, output_field=FloatField()),
+            DecimalField(max_digits=20, decimal_places=10)
+        ),
+        precision=precision,
+        output_field=FloatField() if precision else IntegerField()
+    )
 
 
 def get_maximum(values):

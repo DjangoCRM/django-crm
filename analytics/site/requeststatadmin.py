@@ -1,5 +1,6 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count
+from django.db.models import F
 from django.db.models import Q
 from django.db.models.query import QuerySet
 from django.template.response import TemplateResponse
@@ -8,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext
 
 from analytics.site.anlmodeladmin import AnlModelAdmin
+from analytics.utils.helpers import get_percentage
 from analytics.utils.helpers import get_values_over_time
 from common.models import Department
 from common.utils.helpers import SAFE_SUBJECT_ICON
@@ -137,6 +139,13 @@ class RequestStatAdmin(BaseRequestStatAdmin):
                         filter=(Q(deal__closing_reason__success_reason=True)
                                 | Q(deal__stage__conditional_success_stage=True))
                         & Q(creation_date__gte=self.year_ago_date)
+                    ),
+                    conversion=get_percentage(
+                        F('won_deals_total'), F('request_total'), precision=1
+                    ),
+                    year_conversion=get_percentage(
+                        F('year_won_deals_total'), F('year_request_total'),
+                        precision=1
                     )
                 ).order_by('-request_total', 'country__name')
 
@@ -147,9 +156,8 @@ class RequestStatAdmin(BaseRequestStatAdmin):
                         (
                             country['country__name'],
                             f"{country['year_request_total']} ({conversion_str} "
-                            f"{self.get_conversion(country['year_won_deals_total'], country['year_request_total'])}%)",
-                            f"{country['request_total']} ({conversion_str} "
-                            f"{self.get_conversion(country['won_deals_total'], country['request_total'])}%)"
+                            f"{country['year_conversion']}%)",
+                            f"{country['request_total']} ({conversion_str} {country['conversion']}%)"
                         )
                         for country in summary_over_country
                     ]

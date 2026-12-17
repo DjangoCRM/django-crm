@@ -1,6 +1,7 @@
 from django.contrib.admin import SimpleListFilter
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models import Count
+from django.db.models import Value
 from django.db.models.query import QuerySet
 from django.template.response import TemplateResponse
 from django.utils.translation import gettext_lazy as _
@@ -48,10 +49,11 @@ class ClosingReasonStatAdmin(AnlModelAdmin):
 
         total_deals = deals.count()
         total_qs = queryset.filter(deal__in=deals).annotate(
-            total=Count('deal', distinct=True)
+            total=Count('deal', distinct=True),
+            pers=get_percentage(
+                Count('deal', distinct=True), Value(total_deals)
+            )
         ).order_by('-total')
-        for reason in total_qs:
-            reason.pers = get_percentage(reason.total, total_deals)
 
         response.context_data['summary'] = {
             'total': total_qs,
