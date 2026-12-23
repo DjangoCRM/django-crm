@@ -1,0 +1,7 @@
+# Repospin "Try it live" demo (https://repospin.dev): every visitor gets a private, temporary Django CRM
+# with the starter data from "manage.py setupdata", deleted after 10 minutes. Demo passwords only.
+type: custom
+base: python
+install: grep -v mysqlclient requirements.txt > /tmp/req.txt && pip install -r /tmp/req.txt && python manage.py setupdata && python manage.py shell -c "from django.contrib.auth.models import User; [(u.set_password('demo'), u.save()) for u in User.objects.all()]" && echo demo passwords set
+start: python manage.py runserver 0.0.0.0:8080 --insecure
+login: IamGlobalSALES / demo
