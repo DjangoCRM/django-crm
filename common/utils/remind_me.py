@@ -1,6 +1,6 @@
 from typing import Union
 from datetime import datetime as dt
-from datetime import time
+from datetime import timedelta
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core.handlers.wsgi import WSGIRequest
@@ -27,11 +27,10 @@ def remind_me(request: WSGIRequest,
         massmail_settings = MassmailSettings.objects.get(id=1)
         if type(massmail_settings.business_time_start) == str:
             massmail_settings.refresh_from_db()
-        t = time(
-            massmail_settings.business_time_start.hour,
-            massmail_settings.business_time_start.minute + 10
-        )
-        reminder_date = dt.combine(obj.next_step_date, t)
+        reminder_date = dt.combine(
+            obj.next_step_date,
+            massmail_settings.business_time_start
+        ) + timedelta(minutes=10)
         if settings.USE_TZ:
             reminder_date = timezone.make_aware(reminder_date)
         if any((not change,
