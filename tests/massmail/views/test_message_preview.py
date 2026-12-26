@@ -51,6 +51,20 @@ class TestMessagePreview(BaseTestCase):
         self.assertRegex(response_content,
                          r'src=\"\S+static\S+1x1image\.pgm\"')
 
+    def test_message_preview_uses_only_its_own_context(self):
+        owner = USER_MODEL.objects.get(username="Andrew.Manager.Global")
+        message = EmlMessage.objects.create(
+            subject='Subject',
+            content='[{{ request.path }}]({{ first_name }})',
+            owner=owner,
+            department_id=get_department_id(owner)
+        )
+        self.client.force_login(owner)
+        response = self.client.get(
+            reverse("message_preview", args=(message.id,))
+        )
+        self.assertContains(response, f'[]({owner.username})')
+
     def test_message_from_another_department_is_not_previewed(self):
         owner = USER_MODEL.objects.get(username="Andrew.Manager.Global")
         other_user = USER_MODEL.objects.get(
