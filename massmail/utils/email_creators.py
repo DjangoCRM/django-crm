@@ -7,7 +7,6 @@ from django.core import mail
 from django.template import Context
 from django.template.defaultfilters import linebreaks
 from django.template import Template
-from django.template import RequestContext
 from django.utils.html import strip_tags
 
 from crm.models.crmemail import CrmEmail
@@ -62,7 +61,7 @@ def create_test_email(request: WSGIRequest, message_id: int,
                       inline_images: bool = False
                       ) -> Union[EmailMultiAlternatives, EmailMessage]:
     extra_context = extra_context or {}
-    extra_context = RequestContext(request, extra_context)
+    extra_context = Context(extra_context)
     eml_message = EmlMessage.objects.get(id=message_id)
     tmpl = Template(eml_message.subject)
     subject = tmpl.render(extra_context)
