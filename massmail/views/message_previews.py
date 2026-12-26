@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from django.template import RequestContext
+from django.template import Context
 from django.template import Template
 from crm.site.crmadminsite import crm_site
 from massmail.models import EmlMessage
@@ -21,8 +21,7 @@ def message_preview(request, message_id):
     {signature_content}
     """
     unsubscribe_url = MassmailSettings.objects.get(pk=1).unsubscribe_url
-    context = RequestContext(
-        request,
+    context = Context(
         {
             'first_name': message.owner.username,
             'unsubscribe_url':unsubscribe_url,
