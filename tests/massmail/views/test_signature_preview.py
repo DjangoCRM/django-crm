@@ -77,6 +77,18 @@ class TestSignaturePreview(BaseTestCase):
         response_content = response.content.decode()
         self.assertIn(str(self.random_value), response_content)
 
+    def test_signature_preview_uses_only_its_own_context(self):
+        signature = Signature.objects.create(
+            content='[{{ request.path }}]',
+            type=Signature.PLAIN_TEXT,
+            owner=self.owner,
+            department_id=self.department_id
+        )
+        response = self.client.get(
+            reverse("signature_preview"), {'signature': signature.id}
+        )
+        self.assertContains(response, '[]')
+
     def test_signature_from_another_department_is_not_previewed(self):
         other_user = USER_MODEL.objects.get(
             username="Masha.Co-worker.Bookkeeping"

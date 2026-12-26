@@ -14,12 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Import PermissionDenied in create_email view by @kayaal34
 - Preserve contact-form values as submitted; HTML escaping is handled when values are rendered, avoiding stored HTML entities in commercial requests.
+- Reminder crash when the working day starts after ten to the hour by @monlex13
 - Request source statistics page no longer fails when there are no requests in the last year
 - Count payments made on the first day of the period in the "Income averaged over the year" chart
 - Scale the "Conversion of primary requests" chart by its own highest value
 
 ### Improved
 
+- Improve security by fixing a template injection in the massmail signature preview by @arwangpopularr
 - Escape contact/lead/company names in admin list HTML by @pablochiquis97
 
 ## [3.1.1] - 2026-10-17

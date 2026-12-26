@@ -1,6 +1,6 @@
 from django.core.handlers.wsgi import WSGIRequest
 from django.http import HttpResponse
-from django.template import RequestContext
+from django.template import Context
 from django.template import Template
 
 from crm.site.crmadminsite import crm_site
@@ -42,9 +42,6 @@ def signature_preview(request: WSGIRequest) -> HttpResponse:
                 request, signature_admin, signature_id
             )
         template = get_template(signature)
-        context = RequestContext(
-            request,
-            {'preview': True}
-        )
+        context = Context({'preview': True})
         return HttpResponse(template.render(context))
     return HttpResponse('')

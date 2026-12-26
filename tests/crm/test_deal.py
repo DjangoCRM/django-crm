@@ -1,3 +1,4 @@
+from datetime import time
 from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.models import Group
@@ -5,6 +6,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.test import tag
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.formats import date_format
 
 from common.models import Reminder
@@ -21,6 +23,7 @@ from crm.models import Product
 from crm.models import Request
 from crm.models import Stage
 from crm.models.others import ClosingReason
+from settings.models import MassmailSettings
 from tests.crm.test_request_methods import populate_db
 from tests.base_test_classes import BaseTestCase
 from tests.utils.helpers import get_adminform_initials
@@ -231,6 +234,25 @@ class TestDeal(BaseTestCase):
         self.assertEqual(response.status_code, 200, response.reason_phrase)
         self.assertEqual(
             response.redirect_chain[0][0], self.deal_changelist_url)
+
+    def test_remind_me_when_business_starts_late_in_the_hour(self):
+        MassmailSettings.objects.filter(id=1).update(business_time_start=time(8, 55))
+        response = self.client.get(self.deal_change_url, follow=True)
+        data = get_adminform_initials(response)
+        data['remind_me'] = True
+        data['payment_set-TOTAL_FORMS'] = '0'
+        data['output_set-TOTAL_FORMS'] = '0'
+        response = self.client.post(self.deal_change_url, data, follow=True)
+        self.assertNoFormErrors(response)
+        self.assertEqual(response.status_code, 200, response.reason_phrase)
+        reminder = Reminder.objects.get(
+            content_type=ContentType.objects.get_for_model(self.deal),
+            object_id=self.deal.id
+        )
+        reminder_date = reminder.reminder_date
+        if settings.USE_TZ:
+            reminder_date = timezone.localtime(reminder_date)
+        self.assertEqual(reminder_date.time(), time(9, 5))
 
     def test_deal_doesnt_exists(self):
         self.obj_doesnt_exists(Deal)
