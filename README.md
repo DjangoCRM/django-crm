@@ -23,6 +23,9 @@
 [<img src="https://github.com/DjangoCRM/django-crm/raw/main/docs/pics/deals_screenshot.png" alt="Screenshot Django-CRM" align="center" style="float: center"/>](https://github.com/DjangoCRM/django-crm/blob/main/docs/pics/deals_screenshot.png)
 
 **Project status:** Production / Stable
+
+[![Try it live](https://repospin.dev/badge.svg)](https://repospin.dev/r/DjangoCRM/django-crm)
+
 Used in real business environments for many years.
 
 ⭐️ If you find this project useful, **please star this repository** — it helps others discover this free and open-source Python CRM.
