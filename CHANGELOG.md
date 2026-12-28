@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reminder crash when the working day starts after ten to the hour by @monlex13
 - Request source statistics page no longer fails when there are no requests in the last year
 - Count payments made on the first day of the period in the "Income averaged over the year" chart
-- Scale the "Conversion of primary requests" chart by its own highest value
+- Keep the bars of the "Conversion of primary requests" chart inside the chart: both conversion charts now share the higher of their two maximums
 
 ### Improved
 

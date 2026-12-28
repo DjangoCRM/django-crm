@@ -167,8 +167,8 @@ class TestConversionStat(ReportTestCase):
                 )
                 request.save()
 
-    def test_primary_chart_has_its_own_scale(self):
-        """The highest primary conversion fills the chart, not more."""
+    def test_both_charts_share_a_scale_that_fits_them(self):
+        """Equal values have equal heights, and no bar is over 100%."""
         # October: 1 of 2 primary, 1 of 4 in total
         self.create_requests(date(2025, 10, 6), 1, 1, False)
         self.create_requests(date(2025, 10, 6), 0, 2, True)
@@ -180,8 +180,19 @@ class TestConversionStat(ReportTestCase):
 
         # Empty months are drawn with a height of 2%.
         self.assertEqual(
-            total, [(2, 0)] * 9 + [(50, 25), (100, 50), (2, 0)]
+            total, [(2, 0)] * 9 + [(25, 25), (50, 50), (2, 0)]
         )
         self.assertEqual(
             primary, [(2, 0)] * 9 + [(50, 50), (100, 100), (2, 0)]
         )
+
+    def test_primary_chart_is_lower_when_its_conversion_is(self):
+        """The shared scale also fits a higher overall conversion."""
+        # November: 1 of 4 primary, 3 of 6 in total
+        self.create_requests(date(2025, 11, 6), 1, 3, False)
+        self.create_requests(date(2025, 11, 6), 2, 0, True)
+
+        total, primary = self.get_bars(self.get_report('conversionstat'))
+
+        self.assertEqual(total, [(2, 0)] * 10 + [(100, 50), (2, 0)])
+        self.assertEqual(primary, [(2, 0)] * 10 + [(50, 25), (2, 0)])
