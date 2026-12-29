@@ -68,12 +68,6 @@ class ConversionStatAdmin(BaseRequestStatAdmin):
             },
             total_won_deals_over_time, total_requests_over_time
         ))
-        max_value = max(
-            (x['total'] for x in conversion_over_time)
-        )
-        self.add_chart_data(
-            response, title, conversion_over_time, max_value
-        )
 
         # chart: "Conversion for primary requests"
         primary_requests_over_time, max_value1 = get_values_over_time(
@@ -93,8 +87,13 @@ class ConversionStatAdmin(BaseRequestStatAdmin):
             },
             primary_won_deals_over_time, primary_requests_over_time
         ))
-        max_value2 = max(
-            (x['total'] for x in conversion_over_time)
+        # Both charts have the same scale, so that they can be compared.
+        max_value = max(
+            x['total']
+            for x in conversion_over_time + primary_conversion_over_time
+        )
+        self.add_chart_data(
+            response, title, conversion_over_time, max_value
         )
         self.add_chart_data(
             response,
@@ -103,6 +102,6 @@ class ConversionStatAdmin(BaseRequestStatAdmin):
                 f"{_('Total primary requests')} = {primary_requests_count}"
             ),
             primary_conversion_over_time,
-            max_value2
+            max_value
         )
         response.context_data['page_title'] = self.page_title

@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Import PermissionDenied in create_email view by @kayaal34
 - Preserve contact-form values as submitted; HTML escaping is handled when values are rendered, avoiding stored HTML entities in commercial requests.
 - Reminder crash when the working day starts after ten to the hour by @monlex13
+- Request source statistics page no longer fails when there are no requests in the last year
+- Count payments made on the first day of the period in the "Income averaged over the year" chart
+- Keep the bars of the "Conversion of primary requests" chart inside the chart: both conversion charts now share the higher of their two maximums
 
 ### Improved
 

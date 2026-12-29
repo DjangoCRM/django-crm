@@ -94,7 +94,7 @@ class LeadSourceStatAdmin(AnlModelAdmin):
         ) if total_requests_number else 0
         year_not_specified_pers = round(
             year_number_requests_without / year_total_requests_number * 100
-        ) if total_requests_number else 0
+        ) if year_total_requests_number else 0
         not_specified_row = (
             not_specified_str,
             f"{year_number_requests_without} ({year_not_specified_pers}%)",
